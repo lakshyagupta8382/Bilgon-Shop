@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilgon shop</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#06222e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4f9);--card:light-dark(#fff,#0d3140);--soft:light-dark(#46616c,#a3c1cc);--line:light-dark(#bcdbe5,#1f4a5b);--hot:light-dark(#c9145a,#ff6ea6);--head:light-dark(#06222e,#031720);--btn:light-dark(#06222e,#dff1f7);--btnink:light-dark(#fff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.1;margin:0}h2{font-size:22px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+label{display:block;font-size:14px;color:var(--soft)}label>*{margin-top:4px;color:var(--ink)}
+.b{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500}.b.main{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.b:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:20px 16px 110px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1 1 200px}.soft{color:var(--soft);font-size:14px}.hot{color:var(--hot);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff}header>div{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:24px;padding-bottom:12px}nav{display:flex}nav button{min-height:48px;padding:0 20px;border:0;background:none;color:#b9d7e2;font-weight:500;border-radius:10px 10px 0 0}nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+#msg{max-width:1240px;margin:16px auto 0;padding:0 16px}
+</style>
+<header><div><h1>Bilgon shop</h1><nav role="tablist" aria-label="Sections"><button role="tab" data-tab="sell">Sell</button><button role="tab" data-tab="stock">Stock</button><button role="tab" data-tab="sales">Sales</button></nav></div></header>
+<p id="msg" role="status">Loading your shop…</p>
+
+<style>
+#sellgrid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start;margin-top:14px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;min-height:128px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow-wrap:anywhere}.tile:hover{border-color:var(--ink)}.tile .num{font-size:21px;margin-top:auto}
+#bill{background:var(--card);border-radius:12px;padding:18px;position:sticky;top:12px;display:grid;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}.ci .x{border:0;background:none;min-width:44px;min-height:36px;color:var(--soft)}.ci .qp{grid-column:1/-1;display:grid;grid-template-columns:44px 56px 44px minmax(0,1fr);gap:6px}.ci .qp .b{padding:0}.ci .qp input{text-align:center;padding:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tot{display:flex;justify-content:space-between;align-items:baseline}.tot .num{font-size:32px}
+#oldbox{border:1px solid var(--line);border-radius:10px;padding:12px}#bar{display:none}#closebill{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:none}.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.empty{background:var(--card);border-radius:12px;padding:clamp(20px,5vw,44px);display:grid;gap:18px}.empty h2{font-size:clamp(28px,5vw,40px)}.empty .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+@media(max-width:820px){#sellgrid{grid-template-columns:minmax(0,1fr)}#bill{display:none}#bill.open{display:grid;align-content:start;position:fixed;inset:0;z-index:5;border-radius:0;max-height:none}#closebill{display:block}#bar.on{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:4;justify-content:space-between;align-items:center;min-height:56px;font-size:17px}}
+@media(max-width:400px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="wrap" id="app" hidden>
+<section id="v-start" class="empty" hidden><div><h2>Pehla product add karo</h2><p style="margin-top:8px">Category chuno, phir naam, stock aur price bharo. List Excel mein hai to seedha paste kar do.</p></div><div class="cats" id="startcats"></div><div class="row"><button class="b main" data-a="import">Paste from Excel</button><button class="b" data-a="new">Add one product</button></div></section>
+
+<section id="v-sell">
+<div class="row"><input class="grow" id="q1" type="search" placeholder="Search product, brand or model" aria-label="Search products to sell"></div>
+<div class="chips" id="cats1"></div>
+<div id="sellgrid"><div id="tiles"></div>
+<div id="bill" aria-label="Current bill"><div class="row" style="justify-content:space-between"><h2>Bill</h2><button class="b" id="closebill" data-a="closebill">Back to products</button></div>
+<div id="cart"></div>
+<div id="billform" style="display:grid;gap:12px">
+<div class="two"><label>Discount ₹<input id="disc" inputmode="decimal" placeholder="0"></label><label>Payment<select id="pay"><option>Cash</option><option>UPI</option><option>Card</option><option>EMI</option><option>Udhaar</option></select></label></div>
+<div id="oldbox" hidden><b>Old battery from customer</b><div class="two" style="margin-top:6px"><label>Pieces<input id="o-q" inputmode="numeric" placeholder="0"></label><label>Price each ₹<input id="o-price" inputmode="decimal" placeholder="0"></label></div><label style="margin-top:10px">Old battery type<input id="o-kind" placeholder="e.g. 150Ah tubular" autocomplete="off"></label></div>
+<label id="recvbox" hidden>Received now ₹<input id="recv" inputmode="decimal" placeholder="0"></label>
+<div class="two"><label>Customer name<input id="cust" placeholder="Optional" autocomplete="off"></label><label>Phone<input id="phone" inputmode="tel" placeholder="Optional" autocomplete="off"></label></div>
+<label>Serial no. or note<input id="note" placeholder="Optional" autocomplete="off"></label>
+<label>Sale date (leave empty for today)<input id="date" type="date"></label>
+<div id="oldsum" hidden><div class="tot"><span>Bill</span><span id="os-bill"></span></div><div class="tot"><span>Old battery</span><span class="hot" id="os-old"></span></div></div>
+<div class="tot"><span>Customer pays</span><span class="num" id="total"></span></div>
+<button class="b main" id="savebill" data-a="savebill">Save sale</button></div></div></div>
+<button class="b main" id="bar" data-a="openbill"></button>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:6px 0 20px}.figs .num{font-size:clamp(24px,3.6vw,38px);display:block;overflow-wrap:anywhere}
+.list{background:var(--card);border-radius:12px;margin-top:12px}.pr{display:grid;grid-template-columns:minmax(0,2.4fr) 1fr 1fr 1fr 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.pr:last-child{border:0}.pr small{display:block;color:var(--soft);font-size:13px}.pr .nm{overflow-wrap:anywhere;font-weight:500}.pr .num{font-size:19px}
+@media(max-width:700px){.figs{grid-template-columns:1fr 1fr}.pr{grid-template-columns:repeat(4,minmax(0,1fr))}.pr .nm,.pr .row{grid-column:1/-1}.pr .num{font-size:16px}}
+</style>
+<section id="v-stock" hidden>
+<div class="figs" id="stockfigs"></div>
+<div class="row"><input class="grow" id="q2" type="search" placeholder="Search stock" aria-label="Search stock"><button class="b main" data-a="new">Add product</button><button class="b" data-a="import">Paste from Excel</button><button class="b" data-a="eye"></button><button class="b dl" data-a="csvstock" hidden>Download</button></div>
+<div class="chips" id="cats2"></div><div class="list" id="oldpanel" style="padding:16px" hidden></div><div class="list" id="plist"></div>
+</section>
+
+<style>
+#chart{display:flex;align-items:end;gap:3px;height:170px;margin:4px 0 22px}#chart>div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;color:var(--soft)}#chart i{display:block;background:var(--ink);border-radius:3px 3px 0 0;margin-top:4px}#chart .max i{background:var(--hot)}#chart span{height:20px;white-space:nowrap;overflow:visible}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sale{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;overflow-wrap:anywhere}.sale:last-child{border:0}.sale .num{font-size:21px;text-align:right}.sale.void>div:first-child,.sale.void .num{text-decoration:line-through;opacity:.6}.sale .row{grid-column:1/-1}.sale>div:nth-child(2){text-align:right}.sale .b{padding:5px 12px}
+.top{margin-top:14px}.top div{display:flex;justify-content:space-between;gap:10px}.top i{display:block;height:8px;background:var(--ink);border-radius:4px;margin:4px 0 14px}
+</style>
+<section id="v-sales" hidden>
+<div class="row" style="justify-content:space-between"><div class="chips" id="ranges"></div><div class="row"><button class="b" data-a="eye"></button><button class="b dl" data-a="csvsales" hidden>Download</button></div></div>
+<div class="figs" id="salefigs" style="padding-top:18px"></div><p class="soft" id="costnote"></p><div id="chart"></div>
+<div class="cols"><div><h2>Bills</h2><div class="list" id="slist"></div><button class="b" id="more" data-a="more" style="margin-top:12px">Show more</button></div><div><h2>Top products</h2><div class="top" id="top"></div></div></div>
+</section>
+</main>
+<style>
+.wrap{padding-bottom:28px}#tools{max-width:1240px;margin:auto;padding:0 16px 100px}#login{position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;place-items:center;padding:16px}#login form{width:min(400px,100%);background:var(--card);border-radius:14px;padding:26px;display:grid;gap:14px}
+</style>
+<footer id="tools" hidden><p id="b-note" class="soft" role="status" style="margin-bottom:10px"></p><div class="row"><button class="b" id="b-save">Download backup</button><button class="b" onclick="document.getElementById('b-file').click()">Restore backup</button><input type="file" id="b-file" accept=".json" hidden aria-label="Backup file"><button class="b" id="b-out" hidden>Log out</button></div></footer>
+<div id="login" hidden><form><h2>Bilgon shop</h2><label>Email<input id="l-mail" type="email" autocomplete="username" required></label><label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label><p class="err" role="alert"></p><button class="b main">Log in</button></form></div>
+
+<style>
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:22px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#031720b0}dialog form{display:grid;gap:14px}dialog .row{justify-content:flex-end}.err{color:var(--hot);font-size:14px}
+#oldhist{margin-top:10px}#oldhist div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:44px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}#oldhist .b{min-height:36px;padding:4px 10px}
+#hist div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 24px);background:var(--btn);color:var(--btnink);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;min-height:52px}#toast button{flex:none;border:0;background:none;text-decoration:underline;min-height:44px;font-weight:600}
+</style>
+<dialog id="d-prod"><form id="f-prod"><h2 id="pt">Add product</h2>
+<label>Product name<input id="p-name" required autocomplete="off" placeholder="e.g. Stabilizer 5 kVA"></label>
+<div class="two"><label>Category<input id="p-cat" list="catlist" autocomplete="off"></label><label>Brand / model<input id="p-brand" autocomplete="off"></label></div><datalist id="catlist"></datalist>
+<div class="two"><label>Buy price ₹<input id="p-cost" inputmode="decimal"></label><label>Sell price ₹<input id="p-price" inputmode="decimal" required></label></div>
+<div class="two"><label id="openbox">Stock in shop now<input id="p-open" inputmode="numeric" placeholder="0"></label><label>Low stock alert at<input id="p-low" inputmode="numeric" placeholder="2"></label></div>
+<p class="err" id="p-err"></p><div id="hist"></div>
+<div class="row"><button type="button" class="b" id="p-del" data-a="delprod" style="margin-right:auto">Remove</button><button type="button" class="b" data-a="close">Close</button><button class="b main">Save product</button></div></form></dialog>
+<dialog id="d-move"><form id="f-move"><h2 id="mt"></h2><p id="m-now"></p>
+<label>What happened<select id="m-kind"><option value="in">New stock came in</option><option value="fix">Correct the count</option></select></label>
+<label><span id="m-ql">Pieces received</span><input id="m-qty" inputmode="numeric" required></label>
+<label id="m-cbox">New buy price ₹ (only if changed)<input id="m-cost" inputmode="decimal"></label>
+<label>Supplier or reason<input id="m-note" placeholder="Optional" autocomplete="off"></label>
+<p class="err" id="m-err"></p><div class="row"><button type="button" class="b" data-a="close">Close</button><button class="b main">Save stock</button></div></form></dialog>
+<dialog id="d-old"><form id="f-old"><h2 id="ot"></h2><p id="ob-now"></p>
+<div class="two"><label>Pieces<input id="ob-q" inputmode="numeric" required></label><label><span id="ob-al"></span><input id="ob-amt" inputmode="decimal" required></label></div>
+<label id="ob-paybox">Payment<select id="ob-pay"><option>Cash</option><option>UPI</option><option>Card</option></select></label>
+<label><span id="ob-wl"></span><input id="ob-who" placeholder="Optional" autocomplete="off"></label>
+<label>Battery type or note<input id="ob-note" placeholder="Optional" autocomplete="off"></label>
+<p class="err" id="ob-err"></p><div class="row"><button type="button" class="b" data-a="close">Close</button><button class="b main">Save</button></div></form></dialog>
+<dialog id="d-imp"><form id="f-imp"><h2>Paste from Excel</h2><p>Excel mein columns is order mein rakho, copy karo, yahan paste karo: <b>Name, Category, Stock, Buy price, Sell price</b>.</p>
+<label>Your rows<textarea id="i-text" rows="9" spellcheck="false" style="white-space:pre;overflow:auto"></textarea></label><p id="i-info" class="soft"></p><p class="err" id="i-err"></p>
+<div class="row"><button type="button" class="b" data-a="close">Close</button><button class="b main" id="i-go" disabled>Add products</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}),rs=n=>(n<0?'−₹':'₹')+fmt.format(Math.abs(n));
+const short=n=>n>=1e5?'₹'+(n/1e5).toFixed(1)+'L':n>=1e3?'₹'+(n/1e3).toFixed(n<1e4?1:0)+'k':rs(Math.round(n));
+const num=v=>{const s=String(v??'').replace(/[₹,\s]/g,'');if(!s)return null;const n=Number(s);return isFinite(n)?n:NaN};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const CATS=['AC','Stabilizer','Inverter','Battery','Induction','Heater','Geyser','TV','Fridge','Washing machine','Mixer','Iron','Home theatre'];
+const OLD='old-battery',isBat=t=>/batter|inverter/i.test(t||'');
+const RANGES=[['today','Today'],['week','Last 7 days'],['month','This month'],['last','Last month'],['all','All time']];
+const store={get(k){try{return localStorage.getItem('bilgonshop/'+k)}catch{return null}},set(k,v){try{localStorage.setItem('bilgonshop/'+k,v)}catch{}}};
+let dev=store.get('dev');if(!dev){dev=rid();store.set('dev',dev)}
+let S={tab:'sell',cat1:'',cat2:'',range:'today',cart:[],billId:rid(),pid:null,newId:null,show:30,moveId:null,oldMode:'buy',oldId:null};
+let hide=store.get('hide')==='1',db=null,dl=null,prods=[],pmap={},ents=[],stock={},gotP=false,gotL=false,busy=false;
+
+// ---------- data ----------
+let chain=Promise.resolve();
+const queue=f=>{const r=chain.then(f);chain=r.catch(()=>{});return r};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const retry=async f=>{try{return await f()}catch(e){if(e&&(e.code==='unavailable'||e.code==='resource_exhausted')){await pause(1500+Math.random()*1000);return f()}throw e}};
+const why=e=>({invalid_argument:'This email is not allowed to save. Add it in firestore.rules.',quota_exceeded:'Storage is full. Download and clear old data first.'})[e&&e.code]||'Not saved. Check internet and try again.';
+// One ledger document per day per device, so two phones never overwrite each other.
+const addEntry=(d,id,e)=>queue(()=>retry(async()=>{const r=db.doc('ledger/'+d+'_'+dev),s=await r.get();s.exists?await r.update({e:{[id]:e}}):await r.set({day:d,e:{[id]:e}})}));
+const patchEntry=(x,p)=>queue(()=>retry(()=>db.doc('ledger/'+x.doc).update({e:{[x.id]:p}})));
+const loaded=()=>gotP&&gotL;
+function recount(){stock={};for(const p of prods)stock[p.id]=p.open||0;for(const x of ents){if(x.void)continue;if(x.t==='s'){for(const i of x.items)stock[i.p]=(stock[i.p]||0)-i.q;if(x.old)stock[OLD]=(stock[OLD]||0)+x.old.q}else stock[x.p]=(stock[x.p]||0)+x.q}}
+// Average price paid per old battery, used as its cost when the lot is sold as scrap.
+const oldAvg=()=>{let q=0,v=0;for(const x of ents){if(x.void)continue;const o=x.t==='s'?x.old:x.p===OLD?{q:x.q,price:x.amt/x.q}:null;if(o){q+=o.q;v+=o.q*o.price}}return q?v/q:0};
+const live=()=>prods.filter(p=>!p.gone);
+const lowAt=p=>p.low??2;
+
+// ---------- drawing ----------
+const match=(p,q)=>q.toLowerCase().split(/\s+/).every(w=>(p.name+' '+(p.brand||'')+' '+(p.cat||'')).toLowerCase().includes(w));
+const chips=(el,list,cur,a)=>{$(el).innerHTML=list.map(([v,t])=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(t)}</button>`).join('')};
+const catList=()=>[['','All'],...[...new Set(live().map(p=>p.cat||'Other'))].sort().map(c=>[c,c])];
+const pick=(q,c)=>live().filter(p=>match(p,$(q).value)&&(!c||(p.cat||'Other')===c)).sort((a,b)=>a.name.localeCompare(b.name));
+const left=p=>{const n=stock[p.id]||0;return n<=0?`<span class="hot">${n<0?n+' (check count)':'Out of stock'}</span>`:n<=lowAt(p)?`<span class="hot">${n} left</span>`:`<span>${n} left</span>`};
+const figs=(id,a)=>{$(id).innerHTML=a.map(([v,t,h])=>`<div><span class="num ${h?'hot':''}">${esc(v)}</span><span class="soft">${esc(t)}</span></div>`).join('')};
+
+function draw(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  document.querySelectorAll('[data-a=eye]').forEach(b=>b.textContent=hide?'Show buy price':'Hide buy price');
+  if(!loaded())return;
+  $('app').hidden=false;const none=!live().length;
+  $('v-start').hidden=!(none&&S.tab!=='sales');
+  $('v-sell').hidden=S.tab!=='sell'||none;$('v-stock').hidden=S.tab!=='stock'||none;$('v-sales').hidden=S.tab!=='sales';
+  $('catlist').innerHTML=[...new Set([...CATS,...live().map(p=>p.cat).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('');
+  if(none&&S.tab!=='sales')return;
+  ({sell:drawSell,stock:drawStock,sales:drawSales})[S.tab]();
+}
+function drawSell(){
+  chips('cats1',catList(),S.cat1,'cat1');
+  $('tiles').innerHTML=pick('q1',S.cat1).map(p=>`<button class="tile" data-a="add" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small class="soft">${esc(p.brand)}</small><span class="num">${esc(rs(p.price))}</span><small>${left(p)}</small></button>`).join('')||'<p>No product matches. Try another word or category.</p>';
+  totals();
+}
+function drawCart(){
+  $('billform').hidden=!S.cart.length;
+  $('cart').innerHTML=S.cart.map((c,k)=>`<div class="ci"><b>${esc(c.n)}</b><button class="x" data-a="rm" data-k="${k}" aria-label="Remove ${esc(c.n)}">✕</button><div class="qp"><button class="b" data-a="dec" data-k="${k}" aria-label="One less">−</button><input id="cq${k}" data-f="q" data-k="${k}" inputmode="numeric" value="${esc(c.q)}" aria-label="Quantity"><button class="b" data-a="inc" data-k="${k}" aria-label="One more">+</button><input id="cp${k}" data-f="price" data-k="${k}" inputmode="decimal" value="${esc(c.price)}" aria-label="Price each in rupees"></div><small class="hot" id="cw${k}"></small></div>`).join('')||'<p class="soft">Tap a product to add it here. Bargain ho to price yahin badal do; free item ka price 0 rakho.</p>';
+  totals();
+}
+const batInCart=()=>S.cart.some(c=>isBat(pmap[c.p]?.cat)||isBat(c.n));
+function calc(){
+  const r2=n=>Math.round(n*100)/100;let sub=0,ok=S.cart.length>0,why='Check quantity, price and discount';
+  for(const c of S.cart){const q=num(c.q),p=num(c.price);if(!(q>0)||!Number.isInteger(q)||!(p>=0)||p===null)ok=false;else sub+=q*p}
+  const d=num($('disc').value)??0;if(!(d>=0)||d>sub)ok=false;const total=r2(sub-(d||0));
+  let old=null;
+  if(batInCart()){const q=num($('o-q').value),p=num($('o-price').value);
+    if(q||p||Number.isNaN(q)||Number.isNaN(p)){if(!(q>0)||!Number.isInteger(q)||!(p>=0)||p===null){if(ok)why='Fill old battery pieces and price';ok=false}else{old={q,price:p,kind:$('o-kind').value.trim()};if(q*p>total){if(ok)why='Old battery price is more than the bill';ok=false}}}}
+  const pays=r2(total-(old?old.q*old.price:0)),r=num($('recv').value)??0,cr=$('pay').value==='Udhaar';if(cr&&!(r>=0&&r<=pays)){if(ok)why='Check the received amount';ok=false}
+  return{total,pays,old,d,ok,why,due:cr?r2(pays-r):0};
+}
+function totals(){
+  const t=calc(),n=S.cart.reduce((a,c)=>a+(num(c.q)||0),0);
+  $('recvbox').hidden=$('pay').value!=='Udhaar';$('total').textContent=rs(t.pays||0);$('oldbox').hidden=!batInCart();$('oldsum').hidden=!t.old;if(t.old){$('os-bill').textContent=rs(t.total);$('os-old').textContent=rs(-t.old.q*t.old.price)};$('savebill').disabled=!t.ok||busy;
+  $('savebill').textContent=busy?'Saving…':t.ok?'Save sale':t.why;
+  S.cart.forEach((c,k)=>{const w=$('cw'+k);if(w){const s=stock[c.p]||0;w.textContent=num(c.q)>s?`Only ${Math.max(s,0)} in stock as per app`:''}});
+  $('bar').className='b main'+(S.cart.length?' on':'');$('bar').textContent=`View bill: ${n} item${n===1?'':'s'}, ${rs(t.pays||0)}`;
+}
+function drawStock(){
+  const L=live(),sum=f=>L.reduce((a,p)=>a+Math.max(stock[p.id]||0,0)*f(p),0),low=L.filter(p=>(stock[p.id]||0)<=lowAt(p)).length,nc=L.filter(p=>p.cost==null).length;
+  figs('stockfigs',[[fmt.format(sum(()=>1)),'pieces in shop'],[rs(sum(p=>p.price)),'value at sell price'],[hide?'••••':rs(sum(p=>p.cost||0)),'value at buy price'+(nc&&!hide?` (${nc} without price)`:'')],[low,'low or out of stock',low>0]]);
+  chips('cats2',[...catList(),['!low','Low stock']],S.cat2,'cat2');
+  drawOld();
+  const A=S.cat2==='!low'?pick('q2','').filter(p=>(stock[p.id]||0)<=lowAt(p)):pick('q2',S.cat2);
+  $('plist').innerHTML=A.map(p=>`<div class="pr"><div class="nm">${esc(p.name)}<small>${esc([p.brand,p.cat].filter(Boolean).join(', '))}</small></div><div><small>Stock</small>${left(p)}</div><div><small>Buy</small><span class="num">${hide?'••':p.cost==null?'–':esc(rs(p.cost))}</span></div><div><small>Sell</small><span class="num">${esc(rs(p.price))}</span></div><div><small>Margin</small><span class="num">${hide?'••':p.cost==null?'–':esc(rs(p.price-p.cost))}</span></div><div class="row"><button class="b" data-a="move" data-id="${esc(p.id)}">Add stock</button><button class="b" data-a="edit" data-id="${esc(p.id)}">Edit</button></div></div>`).join('')||'<p style="padding:20px">Nothing here. Change the search or category.</p>';
+}
+function drawOld(){
+  const on=isBat(S.cat2)||(!S.cat2&&(live().some(p=>isBat(p.cat)||isBat(p.name))||stock[OLD]));$('oldpanel').hidden=!on;if(!on)return;
+  const n=stock[OLD]||0,H=ents.filter(x=>!x.void&&(x.old||x.p===OLD||x.items?.some(i=>i.p===OLD))).sort((a,b)=>b.at-a.at).slice(0,5);
+  $('oldpanel').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>Old batteries</h2><p class="soft">${esc(n)} piece${n===1?'':'s'} in shop${hide?'':', '+esc(rs(Math.round(Math.max(n,0)*oldAvg())))+' paid for them'}</p></div><div class="row"><button class="b" data-a="oldbuy">Buy old battery</button><button class="b" data-a="oldsell" ${n>0?'':'disabled'}>Sell to scrap</button></div></div>`+(H.length?'<div id="oldhist">'+H.map(x=>{const out=x.t==='s'&&!x.old,q=out?-x.items.find(i=>i.p===OLD).q:x.old?x.old.q:x.q,v=out?x.total:x.old?x.old.q*x.old.price:x.amt;return`<div><span>${esc([nice(x.day),out?'sold to scrap':x.old?'exchange':'bought',x.old?x.old.kind:x.note,x.cust].filter(Boolean).join(' · '))}</span><b>${q>0?'+':''}${esc(q)}${hide&&!out?'':', '+esc(rs(v))}</b>${x.t==='s'?'':`<button class="b" data-a="oldvoid" data-id="${esc(x.id)}">Cancel</button>`}</div>`}).join('')+'</div>':'');
+}
+function oldText(){const b=S.oldMode==='buy',n=stock[OLD]||0;$('ot').textContent=b?'Buy old battery':'Sell old batteries to scrap';$('ob-now').textContent=b?'For a customer who only sells an old battery. For an exchange, use the bill in Sell.':`${n} in shop now`;$('ob-al').textContent=b?'Total paid ₹':'Total received ₹';$('ob-wl').textContent=b?'Bought from':'Sold to';$('ob-paybox').hidden=b}
+function span(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t=day(n);return{today:[t,t],week:[day(new Date(y,m,n.getDate()-6)),t],month:[day(new Date(y,m,1)),t],last:[day(new Date(y,m-1,1)),day(new Date(y,m,0))],all:['0','9']}[S.range]}
+const inRange=()=>{const[a,b]=span();return ents.filter(x=>x.t==='s'&&x.day>=a&&x.day<=b).sort((x,y)=>y.day.localeCompare(x.day)||y.at-x.at)};
+const nice=(d,o={day:'numeric',month:'short'})=>{const[y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k||1).toLocaleDateString('en-IN',o)};
+const profit=x=>x.items.reduce((a,i)=>a+(i.cost==null?0:(i.price-i.cost)*i.q),0)-(x.disc||0);
+function drawSales(){
+  chips('ranges',RANGES,S.range,'range');
+  const all=inRange(),L=all.filter(x=>!x.void),rev=L.reduce((a,x)=>a+x.total,0),units=L.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.q,0),0),due=ents.reduce((a,x)=>a+(x.t==='s'&&!x.void?x.due||0:0),0),miss=L.reduce((a,x)=>a+x.items.filter(i=>i.cost==null).length,0);
+  figs('salefigs',[[rs(rev),`sales, ${L.length} bill${L.length===1?'':'s'}`],[hide?'••••':rs(L.reduce((a,x)=>a+profit(x),0)),'profit before rent and expenses'],[units,'pieces sold'],[rs(due),'udhaar pending, all time',due>0]]);
+  $('costnote').textContent=miss&&!hide?`${miss} sold item${miss>1?'s have':' has'} no buy price, so profit leaves ${miss>1?'them':'it'} out. `:'';
+  const oq=L.reduce((a,x)=>a+(x.old?x.old.q:0),0);if(oq)$('costnote').textContent+=`${oq} old batter${oq>1?'ies':'y'} taken in exchange for ${rs(L.reduce((a,x)=>a+(x.old?x.old.q*x.old.price:0),0))}. Sales show the full bill, before this was cut.`;
+  // chart
+  const B=new Map(),byM=S.range==='all';
+  if(!byM&&S.range!=='today'){let[a,b]=span();const[y,m,d]=a.split('-').map(Number);for(let k=0;;k++){const t=day(new Date(y,m-1,d+k));if(t>b)break;B.set(t,0)}}
+  if(S.range!=='today')for(const x of[...L].reverse()){const k=byM?x.day.slice(0,7):x.day;B.set(k,(B.get(k)||0)+x.total)}
+  const V=[...B],mx=Math.max(0,...V.map(v=>v[1])),step=Math.ceil(V.length/7);$('chart').hidden=!mx;
+  $('chart').innerHTML=V.map(([k,v],i)=>`<div class="${v===mx?'max':''}" title="${esc(nice(k)+': '+rs(v))}">${v===mx||(v&&V.length<9)?esc(short(v)):''}<i style="height:${v/(mx||1)*110}px"></i><span>${i%step?'':esc(byM?nice(k,{month:'short',year:'2-digit'}):V.length>8?String(+k.slice(8)):nice(k))}</span></div>`).join('');
+  // top products
+  const T={};for(const x of L)for(const i of x.items){const t=T[i.p]||(T[i.p]={n:i.n,q:0});t.q+=i.q}
+  const R=Object.values(T).sort((a,b)=>b.q-a.q).slice(0,8);
+  $('top').innerHTML=R.map(t=>`<div><span>${esc(t.n)}</span><b>${esc(t.q)}</b></div><i style="width:${t.q/R[0].q*100}%"></i>`).join('')||'<p class="soft">Sales aate hi yahan best sellers dikhenge.</p>';
+  $('slist').innerHTML=all.slice(0,S.show).map(x=>`<div class="sale ${x.void?'void':''}"><div><b>${x.items.map(i=>esc(i.n)+(i.q>1?' × '+esc(i.q):'')+(i.price===0?' (free)':'')).join(', ')}</b><p class="soft">${esc([nice(x.day)+(x.back?'':', '+new Date(x.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})),x.pay,x.cust,x.phone,x.note].filter(Boolean).join(' · '))}</p></div><div><div class="num">${esc(rs(x.total))}</div>${x.old&&!x.void?`<small>Old battery ${esc(rs(-x.old.q*x.old.price))}<br>Net ${esc(rs(x.total-x.old.q*x.old.price))}</small><br>`:''}${x.void?'<small>Cancelled</small>':x.due?`<small class="hot">${esc(rs(x.due))} due</small>`:''}</div>${x.void?'':`<div class="row">${x.due?`<button class="b" data-a="paid" data-id="${esc(x.id)}">Mark received</button>`:''}<button class="b" data-a="copy" data-id="${esc(x.id)}">Copy bill</button><button class="b" data-a="void" data-id="${esc(x.id)}">Cancel sale</button></div>`}</div>`).join('')||'<p style="padding:20px">No sales in this period yet.</p>';
+  $('more').hidden=all.length<=S.show;
+}
+
+// ---------- actions ----------
+let tt;function toast(m,undo){const[s,b]=$('toast').children;s.textContent=m;b.hidden=!undo;b.onclick=async()=>{$('toast').hidden=true;try{await undo()}catch(e){toast(why(e))}};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?9000:4500)}
+const run=async(f,ok,undo)=>{try{await f();if(ok)toast(ok,undo);return true}catch(e){toast(why(e));return false}};
+const sure=b=>{if(b.dataset.sure)return true;const o=b.textContent;b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{delete b.dataset.sure;b.textContent=o},3500);return false};
+const openD=d=>{const x=$(d);if(!x.open)x.showModal()};
+function prodForm(p,cat){
+  S.pid=p?p.id:null;S.newId=rid();$('pt').textContent=p?'Edit product':'Add product';$('p-name').value=p?p.name:'';$('p-cat').value=p?p.cat||'':cat||'';$('p-brand').value=p?p.brand||'':'';$('p-cost').value=p?p.cost??'':'';$('p-price').value=p?p.price:'';$('p-low').value=p?p.low??'':'';$('p-open').value='';
+  prodExtras();openD('d-prod');
+}
+function prodExtras(){
+  const p=pmap[S.pid];$('openbox').hidden=!!p;$('p-del').hidden=!p;$('p-err').textContent='';
+  const H=p?ents.filter(x=>!x.void&&(x.t==='s'?x.items.some(i=>i.p===p.id):x.p===p.id)).sort((a,b)=>b.at-a.at).slice(0,6):[];
+  $('hist').innerHTML=H.length?'<b>Recent movement</b>'+H.map(x=>{const q=x.t==='s'?-x.items.filter(i=>i.p===p.id).reduce((a,i)=>a+i.q,0):x.q;return`<div><span>${esc(nice(x.day))}, ${x.t==='s'?'sold':x.t==='in'?'stock in':'count corrected'}${x.note?' · '+esc(x.note):''}</span><b>${q>0?'+':''}${esc(q)}</b></div>`}).join(''):'';
+}
+function moveText(){const p=pmap[S.pid];if(!p)return;const f=$('m-kind').value==='fix';$('mt').textContent=p.name;$('m-now').textContent=`${stock[p.id]||0} in stock now`;$('m-ql').textContent=f?'Actual pieces in shop':'Pieces received';$('m-cbox').hidden=f}
+function parse(){
+  const good=[],bad=[];$('i-text').value.split(/\r?\n/).forEach((l,k)=>{if(!l.trim())return;const c=(l.includes('\t')?l.split('\t'):l.split(',')).map(s=>s.trim()),q=num(c[2]),b=num(c[3]),s=num(c[4]);
+    if(c[0]&&c.length>=5&&c.slice(5).every(v=>!v)&&s!==null&&s>=0&&(b===null||b>=0)&&(q===null||Number.isInteger(q)&&q>=0))good.push({line:l,d:{name:c[0],cat:c[1]||'',brand:'',open:q||0,cost:b,price:s,low:null}});
+    else if(!(k===0&&Number.isNaN(s)))bad.push({line:l,k:k+1})});
+  $('i-info').textContent=good.length?`${good.length} products ready to add`:'';$('i-err').textContent=bad.length?`Check row ${bad.slice(0,8).map(b=>b.k).join(', ')}: needs name, category, stock, buy price, sell price`:'';$('i-go').disabled=!good.length||busy;return{good,bad};
+}
+const billText=x=>[window.SHOP?.billHeader||'Bilgon shop',nice(x.day,{day:'numeric',month:'long',year:'numeric'}),x.cust?'Customer: '+x.cust:'','',...x.items.map(i=>`${i.n} × ${i.q}: ${i.price?rs(i.price*i.q):'FREE'}`),x.disc?'Discount: '+rs(-x.disc):'',x.old?'Bill: '+rs(x.total):'',x.old?`Old battery${x.old.kind?' ('+x.old.kind+')':''} × ${x.old.q}: ${rs(-x.old.q*x.old.price)}`:'','Total: '+rs(x.total-(x.old?x.old.q*x.old.price:0))+' ('+x.pay+')',x.due?'Balance due: '+rs(x.due):'',x.note?'Note: '+x.note:''].filter((l,i)=>l||i===3).join('\n');
+const csv=async(name,rows)=>{const c=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};try{await dl.save({filename:name,data:'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')})}catch(e){if(e.code!=='declined')toast('Could not download here. Open it in a computer browser.')}};
+
+const ACT={
+  add(b){const p=pmap[b.dataset.id],c=S.cart.find(c=>c.p===p.id);if(c)c.q=(num(c.q)||0)+1;else S.cart.push({p:p.id,n:p.name,q:1,price:p.price});drawCart()},
+  inc(b){const c=S.cart[b.dataset.k];c.q=(num(c.q)||0)+1;drawCart()},
+  dec(b){const c=S.cart[b.dataset.k];c.q=Math.max(1,(num(c.q)||1)-1);drawCart()},
+  rm(b){S.cart.splice(b.dataset.k,1);drawCart()},
+  openbill(){$('bill').classList.add('open')},closebill(){$('bill').classList.remove('open')},
+  async savebill(){
+    const t=calc();if(!t.ok||busy)return;busy=true;totals();const back=$('date').value&&$('date').value!==day(),d=back?$('date').value:day(),id=S.billId;
+    const e={t:'s',at:Date.now(),items:S.cart.map(c=>({p:c.p,n:c.n,q:num(c.q),price:num(c.price),cost:pmap[c.p]?.cost??null})),disc:t.d||0,total:t.total,...(t.old?{old:t.old}:{}),due:t.due,pay:$('pay').value,cust:$('cust').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim(),back:!!back};
+    const ok=await run(()=>addEntry(d,id,e),'Sale saved: '+rs(t.pays)+(t.old?', old battery added to stock':''),()=>patchEntry({doc:d+'_'+dev,id},{void:true}));busy=false;
+    if(ok){S.cart=[];S.billId=rid();for(const i of['disc','recv','o-q','o-price','o-kind','cust','phone','note','date'])$(i).value='';$('pay').value='Cash';ACT.closebill()}drawCart();
+  },
+  new(){prodForm(null)},startcat(b){prodForm(null,b.dataset.v)},edit(b){prodForm(pmap[b.dataset.id])},
+  move(b){S.pid=b.dataset.id;S.moveId=rid();$('m-kind').value='in';for(const i of['m-qty','m-cost','m-note'])$(i).value='';$('m-err').textContent='';moveText();openD('d-move')},
+  import(){$('i-text').value='';parse();openD('d-imp')},
+  oldbuy(){ACT.oldopen('buy')},oldsell(){ACT.oldopen('sell')},
+  oldopen(m){S.oldMode=m;S.oldId=rid();for(const i of['ob-q','ob-amt','ob-who','ob-note'])$(i).value='';$('ob-pay').value='Cash';$('ob-err').textContent='';oldText();openD('d-old')},
+  oldvoid(b){if(!sure(b))return;const x=ents.find(x=>x.id===b.dataset.id);run(()=>patchEntry(x,{void:true}),'Entry cancelled',()=>patchEntry(x,{void:false}))},
+  close(b){b.closest('dialog').close()},
+  async delprod(b){if(!sure(b))return;const id=S.pid;if(await run(()=>retry(()=>db.doc('products/'+id).update({gone:true})),'Product removed. Old sales are kept.',()=>db.doc('products/'+id).update({gone:false})))$('d-prod').close()},
+  eye(){hide=!hide;store.set('hide',hide?'1':'0');draw()},
+  cat1(b){S.cat1=b.dataset.v;drawSell()},cat2(b){S.cat2=b.dataset.v;drawStock()},range(b){S.range=b.dataset.v;S.show=30;drawSales()},more(){S.show+=50;drawSales()},
+  void(b){if(!sure(b))return;const x=ents.find(x=>x.id===b.dataset.id);run(()=>patchEntry(x,{void:true}),'Sale cancelled, stock put back',()=>patchEntry(x,{void:false}))},
+  paid(b){if(!sure(b))return;const x=ents.find(x=>x.id===b.dataset.id);run(()=>patchEntry(x,{due:0,paidOn:day()}),'Payment marked received',()=>patchEntry(x,{due:x.due}))},
+  async copy(b){try{await navigator.clipboard.writeText(billText(ents.find(x=>x.id===b.dataset.id)));toast('Bill copied. Paste it in WhatsApp.')}catch{toast('Copy is blocked in this browser')}},
+  csvstock(){csv('shop-stock-'+day()+'.csv',[['Name','Brand / model','Category','Stock','Buy price','Sell price'],...live().map(p=>[p.name,p.brand,p.cat,stock[p.id]||0,hide?'':p.cost,p.price])])},
+  csvsales(){csv('shop-sales-'+S.range+'-'+day()+'.csv',[['Date','Item','Qty','Price each','Bill discount','Bill total','Old battery pieces','Old battery value','Payment','Due','Customer','Phone','Note','Status'],...inRange().flatMap(x=>x.items.map((i,k)=>[x.day,i.n,i.q,Math.round(i.price*100)/100,k?'':x.disc,k?'':x.total,k||!x.old?'':x.old.q,k||!x.old?'':x.old.q*x.old.price,x.pay,k?'':x.due,x.cust,x.phone,x.note,x.void?'Cancelled':'']))])}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;ACT.closebill();draw();return}const b=e.target.closest('[data-a]');if(b&&loaded())ACT[b.dataset.a](b)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.cart[t.dataset.k][t.dataset.f]=t.value;totals()}else if(t.id==='q1')drawSell();else if(t.id==='q2')drawStock();else if(['disc','recv','pay','o-q','o-price'].includes(t.id))totals();else if(t.id==='m-kind')moveText();else if(t.id==='i-text')parse()});
+
+const sub=(f,fn)=>$(f).addEventListener('submit',async e=>{e.preventDefault();if(busy||!loaded())return;busy=true;try{await fn()}catch(x){toast(why(x))}busy=false;if(f==='f-imp')parse()});
+sub('f-prod',async()=>{
+  const c=num($('p-cost').value),p=num($('p-price').value),l=num($('p-low').value),o=num($('p-open').value),n=$('p-name').value.trim();
+  if(!n||p===null||!(p>=0)||!(c===null||c>=0)||!(l===null||l>=0)||!(o===null||Number.isInteger(o)&&o>=0)){$('p-err').textContent='Fill the name and use plain numbers for price and stock.';return}
+  const d={name:n,cat:$('p-cat').value.trim(),brand:$('p-brand').value.trim(),cost:c,price:p,low:l};
+  if(S.pid)await retry(()=>db.doc('products/'+S.pid).update(d));else await retry(()=>db.doc('products/'+S.newId).set({...d,open:o||0,made:Date.now()}));
+  $('d-prod').close();toast('Product saved');
+});
+sub('f-move',async()=>{
+  const q=num($('m-qty').value),c=num($('m-cost').value),fix=$('m-kind').value==='fix',id=S.pid;
+  if(q===null||!Number.isInteger(q)||q<(fix?0:1)||!(c===null||c>=0)){$('m-err').textContent='Enter whole pieces, and a plain number for price.';return}
+  const diff=fix?q-(stock[id]||0):q;if(diff){const d=day(),mid=S.moveId;await addEntry(d,mid,{t:fix?'fix':'in',at:Date.now(),p:id,q:diff,note:$('m-note').value.trim()});toast('Stock updated',()=>patchEntry({doc:d+'_'+dev,id:mid},{void:true}))}
+  if(!fix&&c!==null)await retry(()=>db.doc('products/'+id).update({cost:c}));$('d-move').close();
+});
+sub('f-old',async()=>{
+  const q=num($('ob-q').value),amt=num($('ob-amt').value),buy=S.oldMode==='buy',who=$('ob-who').value.trim(),note=$('ob-note').value.trim(),n=stock[OLD]||0;
+  if(!(q>0)||!Number.isInteger(q)||amt===null||!(amt>=0)){$('ob-err').textContent='Enter whole pieces and the total amount.';return}
+  if(!buy&&q>n){$('ob-err').textContent=`Only ${n} old batteries in shop.`;return}
+  const d=day(),id=S.oldId,at=Date.now();
+  await addEntry(d,id,buy?{t:'in',at,p:OLD,q,amt,cust:who,note}:{t:'s',at,items:[{p:OLD,n:'Old battery (scrap)',q,price:amt/q,cost:oldAvg()}],disc:0,total:amt,due:0,pay:$('ob-pay').value,cust:who,phone:'',note,back:false});
+  $('d-old').close();toast(buy?'Old battery added to stock':'Scrap sale saved: '+rs(amt),()=>patchEntry({doc:d+'_'+dev,id},{void:true}));
+});
+sub('f-imp',async()=>{
+  const{good,bad}=parse();$('i-go').disabled=true;let n=0;
+  try{for(const g of good){await retry(()=>db.doc('products/'+rid()).set({...g.d,made:Date.now()}));n++;$('i-info').textContent=`Added ${n} of ${good.length}`;await pause(120)}}
+  finally{$('i-text').value=[...good.slice(n),...bad].map(x=>x.line).join('\n')}
+  toast(n+' products added');if(!bad.length)$('d-imp').close();
+});
+
+// ---------- start ----------
+async function start(h={}){
+  if(h.S)Object.assign(S,h.S);
+  $('startcats').innerHTML=CATS.map(c=>`<button class="b" data-a="startcat" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+  drawCart();for(const[i,v]of Object.entries(h.f||{}))if($(i))$(i).value=v;totals();draw();if(h.bill)$('bill').classList.add('open');
+  const back=()=>{if(h.dlg&&$(h.dlg)){if(h.dlg==='d-prod'){$('pt').textContent=S.pid?'Edit product':'Add product';prodExtras()}if(h.dlg==='d-move')moveText();if(h.dlg==='d-old')oldText();if(h.dlg==='d-imp')parse();openD(h.dlg);h.dlg=null}};
+  const slow=setTimeout(()=>{$('msg').hidden=false;$('msg').textContent='Still connecting. Check your internet; the shop opens by itself once it connects.'},10000);
+  const fail=e=>{clearTimeout(slow);$('msg').hidden=false;$('msg').textContent=e?.code==='revoked'?'Connection to your shop data was lost. Reopen this page.':'Shop data could not open. Check config.js, firestore.rules and your internet, then reload.'};
+  db=await window.claude?.use?.('db')??null;if(!db)return fail();
+  const got=()=>{if(loaded()){clearTimeout(slow);$('msg').hidden=true;recount();draw();totals();back()}};
+  db.collection('products').onSnapshot(s=>{prods=s.docs.map(d=>({...d.data(),id:d.id}));pmap=Object.fromEntries(prods.map(p=>[p.id,p]));gotP=gotP||!s.metadata.fromCache;got()},fail);
+  db.collection('ledger').onSnapshot(s=>{ents=s.docs.flatMap(d=>{const v=d.data();return Object.entries(v.e||{}).map(([id,x])=>({...x,id,day:v.day,doc:d.id}))});gotL=gotL||!s.metadata.fromCache;got()},fail);
+  dl=await window.claude.use('downloads');if(dl)document.querySelectorAll('.dl').forEach(b=>b.hidden=false);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,f:Object.fromEntries([...document.querySelectorAll('input[id]:not([data-f]),select[id],textarea[id]')].map(e=>[e.id,e.value])),dlg:document.querySelector('dialog[open]')?.id||null,bill:$('bill').classList.contains('open')}));
+hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data||{});
+}
+</script>
+</body>
+</html>
